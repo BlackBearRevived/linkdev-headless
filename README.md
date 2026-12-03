@@ -52,6 +52,12 @@ the currently foreground user. If pairing completes or is rejected, both
 outputs report the result and the ELF exits. Avoid autoloading it at startup;
 generate a code when you are ready to pair.
 
+## Credits
+
+The original [LinkDev][upstream] was created by John Törnblom. This fork builds
+on his work and replaces the on-console interface with headless output for
+direct ELF loading and kernel-log readers.
+
 ## License
 
 GPL-3.0-or-later. See [LICENSE](LICENSE).
@@ -60,3 +66,4 @@ GPL-3.0-or-later. See [LICENSE](LICENSE).
 [elfldr]: https://github.com/ps5-payload-dev/elfldr
 [klogsrv]: https://github.com/ps5-payload-dev/klogsrv
 [sdk]: https://github.com/ps5-payload-dev/sdk
+[upstream]: https://github.com/ps5-payload-dev/linkdev
