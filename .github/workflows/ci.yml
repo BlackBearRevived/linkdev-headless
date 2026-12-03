@@ -22,19 +22,14 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v3
 
-      - name: Install dependencies
+      - name: Install host dependencies
         run: |
           sudo apt update
-          sudo apt install build-essential clang-18 lld-18
-
-      - name: Install toolchain
-        run: |
-          wget https://github.com/ps5-payload-dev/pacbrew-repo/releases/latest/download/ps5-payload-dev.tar.gz
-          sudo tar xf ps5-payload-dev.tar.gz -C /
+          sudo apt install build-essential clang-18 lld-18 llvm-18-dev curl
 
       - name: Build
         run: |
-          PS5_PAYLOAD_SDK=/opt/ps5-payload-sdk make
+          make
 
       - name: Upload Payload
         uses: actions/upload-artifact@v4

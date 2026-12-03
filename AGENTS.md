@@ -14,23 +14,27 @@ Törnblom; preserve that credit and the GPL-3.0-or-later license.
 - `regmgr.c` and `regmgr.h` provide the RegMgr entry accessors and constants.
   The account ID is an eight-byte value encoded as 12-character base64 for
   Remote Play clients. Preserve the byte order when changing this code.
-- `Makefile` builds `LinkDev.elf` with the PS5 payload SDK. The payload has no
-  SDL or on-console UI dependency. `.github/workflows/ci.yml` builds the same
-  ELF and uploads it as the `LinkDev` artifact.
+- `Makefile` downloads a pinned PS5 payload SDK into ignored `.deps` when
+  `PS5_PAYLOAD_SDK` is unset, builds `LinkDev.elf`, and offers `make deploy`.
+  The payload has no SDL or on-console UI dependency.
+  `.github/workflows/ci.yml` builds the same ELF and uploads it as the
+  `LinkDev` artifact.
 
 ## Build and check
 
-Use a Linux shell; on Windows, WSL is suitable. Install the PS5 payload SDK,
-then run:
+Use a Linux shell; on Windows, WSL is suitable. Install the host tools listed
+in `README.md`, then run:
 
 ```sh
-PS5_PAYLOAD_SDK=/opt/ps5-payload-sdk make clean all
+make clean all
 file LinkDev.elf
 ```
 
-`LinkDev.elf` is ignored by Git. After source changes, check the build and
-`git diff --check`. Run Git commands from WSL when working in a Windows
-checkout. CI is the final build check for a pushed change.
+`make deps` fetches the SDK without building. Set `PS5_PAYLOAD_SDK` to use an
+existing SDK. `LinkDev.elf` and `.deps` are ignored by Git. After source
+changes, check the build and `git diff --check`. Run Git commands from WSL
+when working in a Windows checkout. CI is the final build check for a pushed
+change.
 
 ## Run and collect pairing values
 
@@ -47,8 +51,11 @@ From a second terminal, send the ELF to elfldr and keep the connection open
 long enough to receive the payload's stdout:
 
 ```sh
-nc -q310 192.0.2.10 9021 < LinkDev.elf
+nc -N 192.0.2.10 9021 < LinkDev.elf
 ```
+
+Or build and send in one command with
+`make deploy PS5_HOST=192.0.2.10 PS5_PORT=9021`. Both variables are required.
 
 Read the `PSN Account-ID:` and `Remote Play PIN:` lines prefixed with
 `[LinkDev-headless]`. The Account ID is base64; the PIN is exactly eight

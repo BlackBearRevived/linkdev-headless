@@ -14,13 +14,30 @@ expiry. No PSN connection is needed for local pairing.
 
 ## Build
 
-Install the [PS5 payload SDK][sdk] and build the single ELF:
+Use Linux or WSL with `make`, `curl`, `tar`, `sha256sum`, and LLVM's Clang,
+LLD, and `llvm-config` installed. On Ubuntu, install the host tools with
+`sudo apt install build-essential clang-18 lld-18 llvm-18-dev curl`.
+The Makefile downloads a pinned [PS5 payload SDK][sdk] bundle into `.deps`
+on the first build and verifies its SHA-256 before extracting it:
 
 ```sh
-PS5_PAYLOAD_SDK=/opt/ps5-payload-sdk make
+make clean all
 ```
 
-The result is `LinkDev.elf`. Release builds attach this ELF directly.
+The result is `LinkDev.elf`. To use an SDK already installed elsewhere, set
+`PS5_PAYLOAD_SDK=/path/to/ps5-payload-sdk` when running `make`. Use `make deps`
+to fetch the SDK without building. Release builds attach the ELF directly.
+
+To build and send the ELF through elfldr, provide the PS5's IP address and
+the loader's TCP port (usually 9021):
+
+```sh
+make deploy PS5_HOST=192.0.2.10 PS5_PORT=9021
+```
+
+Deploy also needs OpenBSD netcat (`sudo apt install netcat-openbsd` on Ubuntu).
+The connection receives the Account ID, PIN, and pairing result on stdout and
+closes when the payload exits. Nothing is installed on the PS5.
 
 ## Pair with chiaki-ng
 
@@ -35,7 +52,7 @@ Send the ELF from a second terminal. The loader connection prints the Account
 ID and PIN as soon as they are generated:
 
 ```sh
-nc -q310 192.0.2.10 9021 < LinkDev.elf
+nc -N 192.0.2.10 9021 < LinkDev.elf
 ```
 
 You can also import `LinkDev.elf` into Payload Manager. When launched there,
