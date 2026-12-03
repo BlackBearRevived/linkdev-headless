@@ -14,8 +14,6 @@
 # along with this program; see the file COPYING. If not see
 # <http://www.gnu.org/licenses/>.
 
-PS5_HOST ?= ps5
-
 ifdef PS5_PAYLOAD_SDK
     include $(PS5_PAYLOAD_SDK)/toolchain/prospero.mk
 else
@@ -24,23 +22,17 @@ endif
 
 VERSION_TAG := $(shell git describe --abbrev=10 --dirty --always --tags)
 
-CFLAGS := -O1 -g -Wall -DVERSION_TAG=\"$(VERSION_TAG)\"
-LDADD := `$(PS5_PAYLOAD_SDK)/bin/prospero-sdl2-config --cflags --libs`
-LDADD += -lSDL2_ttf `$(PS5_PAYLOAD_SDK)/bin/prospero-freetype-config --libs`
-LDADD += -lSceRegMgr -lSceUserService -lSDL2main -lSceRemoteplay
+CFLAGS := -O2 -g -Wall -Wextra -Werror -DVERSION_TAG=\"$(VERSION_TAG)\"
+LDLIBS := -lSceRegMgr -lSceUserService -lSceRemoteplay
 
 ELF := LinkDev.elf
 
+.PHONY: all clean
+
 all: $(ELF)
 
-$(ELF): main.c notify.c regmgr.c pairui.c
-	$(CC) $(CFLAGS) -o $@ $(LDADD) $^
+$(ELF): main.c regmgr.c regmgr.h
+	$(CC) $(CFLAGS) -o $@ main.c regmgr.c $(LDLIBS)
 
 clean:
 	rm -f $(ELF)
-
-upload: $(ELF)
-	curl -T $^ ftp://$(PS5_HOST):2121/data/homebrew/LinkDev/$^
-
-dist: $(ELF) homebrew.js sce_sys/icon0.png
-	zip -r LinkDev.zip $^

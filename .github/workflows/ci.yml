@@ -34,13 +34,13 @@ jobs:
 
       - name: Build
         run: |
-          PS5_PAYLOAD_SDK=/opt/ps5-payload-sdk make dist
+          PS5_PAYLOAD_SDK=/opt/ps5-payload-sdk make
 
       - name: Upload Payload
         uses: actions/upload-artifact@v4
         with:
           name: LinkDev
-          path: LinkDev.zip
+          path: LinkDev.elf
           if-no-files-found: error
 
   release:
@@ -62,5 +62,5 @@ jobs:
         with:
           tag_name: ${{ github.ref_name }}
           prerelease: true
-          files: LinkDev.zip
+          files: LinkDev.elf
 
