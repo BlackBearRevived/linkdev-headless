@@ -14,6 +14,8 @@
 # along with this program; see the file COPYING. If not see
 # <http://www.gnu.org/licenses/>.
 
+.DEFAULT_GOAL := all
+
 SDK_VERSION := v0.41.1
 SDK_SHA256 := e811bc2e4676c5bb7f80a8fe928d2985dce599996a5ca6b54da3e72699287887
 SDK_URL := https://github.com/ps5-payload-dev/pacbrew-repo/releases/download/$(SDK_VERSION)/ps5-payload-dev.tar.gz
